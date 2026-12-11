@@ -1,9 +1,13 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it (a talk, a business, a renovation)."
+description: "Use before building a new feature, script or component, multi-file work, or planning anything new outside software (a talk, a business, a renovation), and when the user says 'team plan: X'. Not for bug fixes, one-line, config or small changes to existing code."
 ---
 
 # Brainstorming
+
+**Scaled gate (local rule):** this skill gates new features/scripts, multi-file work and
+"team plan: X". Bug fixes and small changes skip it and go straight to build
+(superpowers:systematic-debugging for bugs, superpowers:subagent-driven-development or inline for the rest).
 
 You are very good at building. You build what you believe your human
 partner wants, and that belief is usually thinner than it feels. This
@@ -242,10 +246,8 @@ For a small change, the short design covers the same points in a line
 or two each and goes straight to your human partner, without the
 builder check.
 
-**Where it goes:** in a software repo,
-`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
-Otherwise, pick a sensible place and say where. Your human partner's
-preferences override both.
+**Where it goes:** `~/.claude/plans/YYYY-MM-DD-<topic>-design.md` (or the plan file
+plan mode gives you). Not committed to the repo.
 
 **Builder check** (for a project): dispatch a fresh subagent with
 `builder-check-prompt.md` in this directory. When you tell your human
@@ -279,7 +281,8 @@ stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
 After the design doc is approved, the next step is the plan: invoke
-superpowers:writing-plans and no other skill.
+superpowers:writing-plans. For a "team plan: X" request the plan shows the
+builder briefs (Files / Criteria / Constraints) and the builder -> validator graph.
 </HARD-GATE>
 
 ## Red Flags

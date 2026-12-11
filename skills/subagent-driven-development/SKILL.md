@@ -1,6 +1,6 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: Use for non-trivial coding (a new script or feature, a multi-file change, a bug fix in shared logic), when executing implementation plans with independent tasks, or when the user says 'team build', 'builder validator' or 'team plan: X'. Not for one-line, config, text, doc or skill edits.
 ---
 
 # Subagent-Driven Development
@@ -29,6 +29,36 @@ operation; a security-sensitive action; a side effect outside this worktree
 that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For those,
 stop and ask.
+
+## Team Build (default mode)
+
+Use this mode unless you are executing a formal multi-task plan in a git repo (then use the
+full process below, with the Model Selection rules of this section).
+
+The main session orchestrates and does not write the application code itself. Agents:
+`builder` (implements one brief) and `validator` (read-only reviewer, no Edit/Write), both
+from `~/.claude/agents/`, always dispatched with `model: sonnet`.
+
+1. **Plan.** Split the work into components with non-overlapping file sets. One brief each:
+   - **Files:** exact paths to create/modify (the builder may touch nothing else)
+   - **Criteria:** measurable acceptance conditions (behaviour, tests that must pass, edge cases)
+   - **Constraints:** what it must not do (APIs to keep, files to leave, no new deps)
+
+   "team plan: X" -> show the briefs and a graph of builders, validators and the integration
+   validator, and wait for approval. Otherwise proceed.
+2. **Build.** One `builder` per component. Parallel (one message, several Agent calls) only
+   when file sets do not overlap; otherwise sequential.
+3. **Validate.** Per finished builder, a `validator` gets the Criteria, the changed-file list
+   and the test commands, never the builder's reasoning. With 2+ components, add one
+   integration validator after all builders (interfaces line up, callers updated).
+4. **Fix loop.** FAIL -> new builder brief scoped to the findings (Files = files named in the
+   findings), then re-validate those findings. Max 2 fix rounds; still failing -> stop and report
+   the open findings with the validator's file:line lines.
+5. **PASS** -> review the diff once, then report: what changed, test results, what was skipped.
+   The validator's test run is the verification evidence; do not re-run it.
+
+Commits, worktrees and the ledger apply only in git repos. Builders follow superpowers:ponytail
+(level full) and the hybrid rule of superpowers:test-driven-development.
 
 ## When to Use
 
@@ -139,40 +169,9 @@ ledger.
 
 ## Model Selection
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
-
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
-
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
-
-**Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
-
-**Review tasks**: choose the model with the same judgment, scaled to the
-diff's size, complexity, and risk. A small mechanical diff does not need the
-most capable model; a subtle concurrency change does. Scoped re-reviews of
-small fix diffs take a cheap-to-mid tier.
-
-**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
-the implementer that got stuck.
-
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
-
-**Turn count beats token price.** Wall-clock and context cost scale with how
-many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
-
-**Task complexity signals (implementation tasks):**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+Every subagent (implementer, builder, reviewer, validator) is dispatched with `model: sonnet`,
+explicitly. Never `haiku`: it fails with 429 on the Vertex EU endpoint. Only the final
+whole-branch review of a formal plan may use `opus`.
 
 ## The Task Loop
 

@@ -18,6 +18,7 @@ NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 ```
 
 If you haven't run the verification command in this message, you cannot claim it passes.
+A `validator` agent's PASS report with its test output, on the current code, counts as that evidence; do not re-run it.
 
 ## The Gate Function
 

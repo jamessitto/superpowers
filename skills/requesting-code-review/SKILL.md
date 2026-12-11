@@ -11,8 +11,10 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 
 ## When to Request Review
 
+**Not needed** when a `validator` agent already returned PASS on the same diff (subagent-driven-development, Team Build mode).
+
 **Mandatory:**
-- After each task in subagent-driven development
+- After each task in subagent-driven development (full plan mode)
 - After completing major feature
 - Before merge to main
 

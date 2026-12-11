@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Use when implementing a feature or bugfix with non-trivial logic (a branch, loop, parser, data handling, money or security), before writing implementation code
 ---
 
 # Test-Driven Development (TDD)
@@ -13,22 +13,18 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 **Violating the letter of the rules is violating the spirit of the rules.**
 
-## When to Use
+## When to Use (hybrid rule)
 
-**Always:**
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
+| Change | Test |
+|---|---|
+| Non-trivial logic in testable code (Python/JS: parsers, data, money, security, a branch or loop) | **Test first**, the full cycle below |
+| AHK GUI, hotkeys, DllCall, power/monitor/hardware behaviour | Assert-based self-check, or a live log check (superpowers:systematic-debugging, log instrumentation); see superpowers:ahk-scripting |
+| Trivial change (rename, constant, text, config, one obvious line) | None |
 
-**Exceptions (ask your human partner):**
-- Throwaway prototypes
-- Generated code
-- Configuration files
+Test runners: Python `unittest` (never pytest); JS the project's own (`node --test` when there is none).
+For the test-first row, thinking "skip TDD just this once"? Stop. That's rationalization.
 
-Thinking "skip TDD just this once"? Stop. That's rationalization.
-
-## The Iron Law
+## The Iron Law (test-first row)
 
 ```
 NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST

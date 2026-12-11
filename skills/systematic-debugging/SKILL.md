@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: Use when encountering any bug, test failure, crash, error, memory leak, high RAM/CPU, false positive, or unexpected behavior, when the user reports an "issue", asks to analyze a log, or says it "doesn't work" - before proposing fixes
 ---
 
 # Systematic Debugging
@@ -105,6 +105,9 @@ You MUST complete each phase before proceeding to the next.
 
    **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗)
 
+   **For AHK or Python scripts** (runtime behaviour, leaks, sleep/wake, GUI): follow
+   `log-instrumentation.md` in this directory - log file, launch, trigger, `tail -n 60`.
+
 5. **Trace Data Flow**
 
    **WHEN error is deep in call stack:**
@@ -185,7 +188,7 @@ You MUST complete each phase before proceeding to the next.
 3. **Verify Fix**
    - Test passes now?
    - No other tests broken?
-   - Issue actually resolved?
+   - Issue actually resolved? For scripts, re-measure the symptom live (`log-instrumentation.md` step 5)
    - Use the `superpowers:verification-before-completion` skill before claiming success
 
 4. **If Fix Doesn't Work**
